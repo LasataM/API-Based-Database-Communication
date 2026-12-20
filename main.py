@@ -16,6 +16,13 @@ class StudentIn(BaseModel):
 def add_student(student: StudentIn):
     try:
         conn = get_connection()
+        exists = conn.execute(
+            "SELECT 1 FROM students WHERE name=? AND age=? AND department=? AND gpa=?",
+            (student.name, student.age, student.department, student.gpa),
+        ).fetchone()
+        if exists:
+            conn.close()
+            raise HTTPException(status_code=409, detail="Student already exists")
         cur = conn.execute(
             "INSERT INTO students (name, age, department, gpa) VALUES (?, ?, ?, ?)",
             (student.name, student.age, student.department, student.gpa),
